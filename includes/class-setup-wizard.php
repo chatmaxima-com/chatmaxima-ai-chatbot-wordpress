@@ -45,8 +45,6 @@ class ChatMaxima_Setup_Wizard
             'chatmaxima_wiz_install_channel' => 'ajax_install_channel',
             'chatmaxima_wiz_finish' => 'ajax_finish',
             'chatmaxima_wiz_reset' => 'ajax_reset',
-            'chatmaxima_wiz_verify_signup' => 'ajax_verify_signup',
-            'chatmaxima_wiz_resend_code' => 'ajax_resend_code',
             'chatmaxima_wiz_training_status' => 'ajax_training_status',
             'chatmaxima_wiz_channel_status' => 'ajax_channel_status',
             'chatmaxima_wiz_list_bots' => 'ajax_list_bots',
@@ -451,43 +449,6 @@ class ChatMaxima_Setup_Wizard
             return $default;
         }
         return sanitize_textarea_field(wp_unslash($_POST[$key])); // phpcs:ignore WordPress.Security.NonceVerification.Missing
-    }
-
-    /**
-     * Activate a new account with the code ChatMaxima emailed, which also connects the plugin
-     */
-    public function ajax_verify_signup()
-    {
-        $this->guard(false);
-        $email = sanitize_email($this->post_text('email'));
-        $code = preg_replace('/[^0-9]/', '', $this->post_text('code'));
-        if ($email === '' || strlen($code) !== 6)
-        {
-            wp_send_json_error(['message' => __('Enter the 6-digit code from the email.', 'chatmaxima-ai-chatbot')]);
-        }
-        $result = $this->api_client->verify_signup($email, $code);
-        if (is_wp_error($result))
-        {
-            $this->send_wp_error($result);
-        }
-        $this->reconcile_account('', true); // a brand-new account: a setup left by another account starts again
-        wp_send_json_success(['state' => self::save_state(['step' => 'knowledge'])]);
-    }
-
-    public function ajax_resend_code()
-    {
-        $this->guard(false);
-        $email = sanitize_email($this->post_text('email'));
-        if ($email === '')
-        {
-            wp_send_json_error(['message' => __('Please enter a valid email address', 'chatmaxima-ai-chatbot')]);
-        }
-        $result = $this->api_client->resend_signup_code($email);
-        if (is_wp_error($result))
-        {
-            $this->send_wp_error($result);
-        }
-        wp_send_json_success([]);
     }
 
     /**
@@ -1132,37 +1093,22 @@ class ChatMaxima_Setup_Wizard
             'stepInstall' => __('Install', 'chatmaxima-ai-chatbot'),
             'stepInstallSub' => __('Preview and go live', 'chatmaxima-ai-chatbot'),
             'connectTitle' => __('Connect to ChatMaxima', 'chatmaxima-ai-chatbot'),
-            'connectIntro' => __('Your chatbot runs on ChatMaxima. Sign in to your account, or create a free one here without leaving WordPress.', 'chatmaxima-ai-chatbot'),
-            'haveAccount' => __('I have an account', 'chatmaxima-ai-chatbot'),
-            'newAccount' => __('I\'m new to ChatMaxima', 'chatmaxima-ai-chatbot'),
+            'connectIntro' => __('Your chatbot runs on ChatMaxima. Sign in with your ChatMaxima account to connect this site.', 'chatmaxima-ai-chatbot'),
             'email' => __('Email', 'chatmaxima-ai-chatbot'),
             'password' => __('Password', 'chatmaxima-ai-chatbot'),
-            'yourName' => __('Your name', 'chatmaxima-ai-chatbot'),
             'show' => __('Show', 'chatmaxima-ai-chatbot'),
             'hide' => __('Hide', 'chatmaxima-ai-chatbot'),
             'forgotPassword' => __('Forgot password?', 'chatmaxima-ai-chatbot'),
             'signInContinue' => __('Sign in and continue', 'chatmaxima-ai-chatbot'),
             'signingIn' => __('Signing in...', 'chatmaxima-ai-chatbot'),
-            'createContinue' => __('Create account and continue', 'chatmaxima-ai-chatbot'),
-            'creating' => __('Creating your account...', 'chatmaxima-ai-chatbot'),
-            'newHere' => __('New here?', 'chatmaxima-ai-chatbot'),
-            'createFree' => __('Create a free ChatMaxima account', 'chatmaxima-ai-chatbot'),
+            'createFree' => __('Create a free account on chatmaxima.com', 'chatmaxima-ai-chatbot'),
+            'newHereTitle' => __('New to ChatMaxima?', 'chatmaxima-ai-chatbot'),
+            'newHereText' => __('Create your free account on chatmaxima.com, then come back here and sign in with the same email and password.', 'chatmaxima-ai-chatbot'),
+            'googleHint' => __('Signed up with Google? Use Forgot password to set a password first, then sign in here.', 'chatmaxima-ai-chatbot'),
             'whatConnecting' => __('What connecting does', 'chatmaxima-ai-chatbot'),
             'connectPoint1' => __('Lets the plugin copy your posts and pages into ChatMaxima so the bot can answer from them.', 'chatmaxima-ai-chatbot'),
             'connectPoint2' => __('Nothing shows on your site until you switch the widget on in the last step.', 'chatmaxima-ai-chatbot'),
             'connectPoint3' => __('You can disconnect at any time from this page.', 'chatmaxima-ai-chatbot'),
-            'yourNewAccount' => __('Your new account', 'chatmaxima-ai-chatbot'),
-            'newPoint1' => __('Free plan with 1,000 messages a month and the MaxIA V4 AI model. No API key needed.', 'chatmaxima-ai-chatbot'),
-            'newPoint2' => __('The same login opens the ChatMaxima dashboard, where you can later add WhatsApp and Instagram.', 'chatmaxima-ai-chatbot'),
-            /* translators: %s: site title */
-            'newPoint3' => __('We\'ll create a workspace named after your site: %s.', 'chatmaxima-ai-chatbot'),
-            'rule8' => __('8 or more characters', 'chatmaxima-ai-chatbot'),
-            'ruleMix' => __('Letters and numbers', 'chatmaxima-ai-chatbot'),
-            /* translators: 1: opening link tag for Terms, 2: closing link tag, 3: opening link tag for Privacy Policy, 4: closing link tag */
-            'agreeTerms' => __('I agree to the ChatMaxima %1$sTerms%2$s and %3$sPrivacy Policy%4$s.', 'chatmaxima-ai-chatbot'),
-            'agreeRequired' => __('Please agree to the Terms and Privacy Policy.', 'chatmaxima-ai-chatbot'),
-            'emailTaken' => __('This email already has a ChatMaxima account.', 'chatmaxima-ai-chatbot'),
-            'signInInstead' => __('Sign in instead', 'chatmaxima-ai-chatbot'),
             'fillAll' => __('Please fill in every field.', 'chatmaxima-ai-chatbot'),
             /* translators: %s: site host name */
             'localSite' => __('This site (%s) is not reachable from the internet, so ChatMaxima cannot read its pages and the chatbot will have nothing to answer from. Finish setup here to try it out, then run it on your public site.', 'chatmaxima-ai-chatbot'),
@@ -1177,17 +1123,6 @@ class ChatMaxima_Setup_Wizard
             'signOut' => __('Sign out', 'chatmaxima-ai-chatbot'),
             'signOutConfirm' => __('Sign out of ChatMaxima? Setup starts again from the Connect step next time. Anything already created in ChatMaxima is kept.', 'chatmaxima-ai-chatbot'),
             'noSsl' => __('This admin page is not using HTTPS, so what you type here travels unencrypted to your own site. Switch WordPress to HTTPS before entering a password or an API key.', 'chatmaxima-ai-chatbot'),
-            'verifyTitle' => __('Check your email', 'chatmaxima-ai-chatbot'),
-            /* translators: %s: email address */
-            'verifyIntro' => __('We sent a 6-digit code to %s. Enter it below to activate your account. The code works for 60 minutes.', 'chatmaxima-ai-chatbot'),
-            'verifyPending' => __('This account is waiting for its email code. Enter the code we sent, or send a new one.', 'chatmaxima-ai-chatbot'),
-            'code' => __('Verification code', 'chatmaxima-ai-chatbot'),
-            'verifyContinue' => __('Activate and continue', 'chatmaxima-ai-chatbot'),
-            'verifying' => __('Checking the code...', 'chatmaxima-ai-chatbot'),
-            'noCode' => __('No email? Check spam, or', 'chatmaxima-ai-chatbot'),
-            'resendCode' => __('send a new code', 'chatmaxima-ai-chatbot'),
-            'codeSent' => __('A new code is on its way.', 'chatmaxima-ai-chatbot'),
-            'wrongEmail' => __('Use a different email', 'chatmaxima-ai-chatbot'),
             'workspaceTitle' => __('Choose a workspace', 'chatmaxima-ai-chatbot'),
             /* translators: %s: number of workspaces */
             'workspaceIntro' => __('Your account has %s workspaces. Pick the one this site\'s chatbot belongs to. Its conversations and contacts will show up there in the ChatMaxima dashboard.', 'chatmaxima-ai-chatbot'),

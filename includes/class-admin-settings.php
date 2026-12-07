@@ -27,7 +27,6 @@ class ChatMaxima_Admin_Settings
 
         // AJAX handlers
         add_action('wp_ajax_chatmaxima_login', [$this, 'ajax_login']);
-        add_action('wp_ajax_chatmaxima_register', [$this, 'ajax_register']);
         add_action('wp_ajax_chatmaxima_logout', [$this, 'ajax_logout']);
         add_action('wp_ajax_chatmaxima_get_knowledge_sources', [$this, 'ajax_get_knowledge_sources']);
         add_action('wp_ajax_chatmaxima_create_knowledge_source', [$this, 'ajax_create_knowledge_source']);
@@ -170,61 +169,6 @@ class ChatMaxima_Admin_Settings
         $this->wizard->reconcile_account($previous_email); // same account as before: keep the setup; another account: start fresh
 
         wp_send_json_success(['message' => __('Connected successfully', 'chatmaxima-ai-chatbot')]);
-    }
-
-    /**
-     * AJAX: Create a ChatMaxima account from the plugin and connect it
-     */
-    public function ajax_register()
-    {
-        check_ajax_referer('chatmaxima_admin_nonce', 'nonce');
-
-        if (!current_user_can('manage_options'))
-        {
-            wp_send_json_error(['message' => __('Permission denied', 'chatmaxima-ai-chatbot')]);
-        }
-
-        $name = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
-        $email = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
-        $password = isset($_POST['password']) ? wp_unslash($_POST['password']) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a password is sent to the API as typed, sanitizing would alter it
-
-        if ($name === '' || $email === '' || $password === '')
-        {
-            wp_send_json_error(['message' => __('Name, email and password are required', 'chatmaxima-ai-chatbot')]);
-        }
-
-        if (!is_email($email))
-        {
-            wp_send_json_error(['message' => __('Please enter a valid email address', 'chatmaxima-ai-chatbot')]);
-        }
-
-        // Same rules the ChatMaxima API applies, checked here so the user gets the message without a round trip
-        if (strlen($password) < 8 || !preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password))
-        {
-            wp_send_json_error(['message' => __('Use at least 8 characters with both letters and numbers', 'chatmaxima-ai-chatbot')]);
-        }
-
-        $workspace_name = isset($_POST['workspace_name']) ? sanitize_text_field(wp_unslash($_POST['workspace_name'])) : '';
-        if ($workspace_name === '')
-        {
-            $workspace_name = get_bloginfo('name'); // Default to the site title
-        }
-
-        $result = $this->api_client->register($name, $email, $password, $workspace_name);
-
-        if (is_wp_error($result))
-        {
-            wp_send_json_error(['message' => $result->get_error_message(), 'code' => $result->get_error_code()]);
-        }
-
-        if (is_array($result) && !empty($result['verification_required']))
-        {
-            wp_send_json_success(['verification_required' => true, 'email' => $email]);
-        }
-
-        $this->wizard->reconcile_account('', true); // a new account never owns an existing setup
-
-        wp_send_json_success(['message' => __('Account created and connected', 'chatmaxima-ai-chatbot')]);
     }
 
     /**

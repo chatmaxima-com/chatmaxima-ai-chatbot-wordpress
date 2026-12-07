@@ -4,7 +4,7 @@ Tags: chatbot, ai, customer support, live chat, whatsapp
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.11
+Stable tag: 2.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,9 +12,9 @@ An AI chatbot that answers visitors from your own posts and pages, with a guided
 
 == Description ==
 
-ChatMaxima AI Chatbot puts a chatbot on your WordPress site that answers questions from your own content. A guided setup takes about five minutes and never leaves WordPress:
+ChatMaxima AI Chatbot puts a chatbot on your WordPress site that answers questions from your own content. A guided setup takes about five minutes:
 
-1. **Connect** - Sign in to ChatMaxima, or create a free account right in the plugin.
+1. **Connect** - Sign in with your ChatMaxima account. New to ChatMaxima? Create a free account at chatmaxima.com first, then sign in.
 2. **Knowledge** - Choose which posts, pages and other content types to sync. The plugin copies them into a ChatMaxima knowledge source in small batches, with progress shown as it goes.
 3. **Chatbot** - Give the bot a name, an avatar, a role (support, sales, booking, or your own words), a tone, a welcome message and any extra rules. Try sample questions and see how it answers before anyone else does. MaxIA V4 is included at no cost; you can also use your own OpenAI, Anthropic, Google Gemini or Groq key.
 4. **Install** - Preview the real chat widget in the admin, then switch it on for visitors when you are ready.
@@ -24,7 +24,7 @@ After setup, the plugin's Home page shows the connection, knowledge source, chat
 = Features =
 
 * **Guided setup** - Four steps with progress saved, so you can leave and come back
-* **Free account from the plugin** - 1,000 messages a month and the MaxIA V4 AI model, no API key needed
+* **Free to start** - create your account at chatmaxima.com; the MaxIA V4 AI model is included, no API key needed
 * **Content sync** - Published, public posts and pages only; drafts, private and password-protected content are never sent
 * **Auto Sync** - New and updated posts are added to the knowledge source when published, and removed when trashed
 * **Per-post control** - A sync box in the editor shows status and lets you exclude a post
@@ -60,7 +60,7 @@ After setup, the plugin's Home page shows the connection, knowledge source, chat
 = Setup =
 
 1. Open ChatMaxima in the admin menu
-2. Sign in to ChatMaxima, or create a free account
+2. Sign in to ChatMaxima (create a free account at chatmaxima.com first if you are new)
 3. Choose the content to sync and let the sync run
 4. Name your chatbot, pick its role and tone, and try it
 5. Switch "Show on your site" on when you want visitors to see it
@@ -69,7 +69,7 @@ After setup, the plugin's Home page shows the connection, knowledge source, chat
 
 = Do I need a ChatMaxima account? =
 
-Yes. You can create a free one during setup without leaving WordPress. The free plan includes 1,000 messages a month and the MaxIA V4 AI model.
+Yes. Create a free one at https://chatmaxima.com/signup/, then sign in during setup with the same email and password. If you signed up with Google, use Forgot password to set a password first.
 
 = Do I need an AI API key? =
 
@@ -122,7 +122,7 @@ Data is sent to ChatMaxima only when you connect the plugin, sync content, or se
 
 == Screenshots ==
 
-1. Setup, step 1: sign in to ChatMaxima or create a free account
+1. Setup, step 1: sign in to ChatMaxima
 2. Setup, step 2: choose the content to sync, run the sync and see what ChatMaxima has read
 3. Setup, step 3: name the chatbot, pick its role and tone, and try sample questions
 4. Setup, step 3: use MaxIA V4 (included) or your own OpenAI, Anthropic, Google or Groq key
@@ -132,6 +132,9 @@ Data is sent to ChatMaxima only when you connect the plugin, sync content, or se
 8. Bulk action for syncing selected posts
 
 == Changelog ==
+
+= 2.2.0 =
+* Accounts are now created on chatmaxima.com instead of inside the plugin. Setup step 1 is a sign-in form with a link to create a free account; after signing up, come back and sign in with the same email and password.
 
 = 2.1.11 =
 * The "Check your email" step now says the verification code works for 60 minutes, the same as the email that carries it.
@@ -229,6 +232,9 @@ Data is sent to ChatMaxima only when you connect the plugin, sync content, or se
 * Token-based authentication
 
 == Upgrade Notice ==
+
+= 2.2.0 =
+Create new ChatMaxima accounts at chatmaxima.com; the plugin now only signs in.
 
 = 2.1.11 =
 The sign-up step now gives the same code lifetime as the verification email.

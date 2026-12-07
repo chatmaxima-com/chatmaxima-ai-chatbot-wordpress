@@ -265,7 +265,7 @@
         notice('');
         ui.step = step;
         if (step === 'connect') {
-            renderConnect('signin');
+            renderConnect();
         } else if (step === 'workspace') {
             renderWorkspace();
         } else if (step === 'knowledge') {
@@ -300,64 +300,37 @@
 
     // ---- 1. Connect ----
 
-    function renderConnect(mode) {
-        var site = (C.site && C.site.name) || '';
+    // Accounts are created on chatmaxima.com (its sign-up has the bot and email checks); the plugin only signs in
+    function renderConnect() {
         var html = '<h2 class="cmw-h">' + esc(S.connectTitle) + '</h2><p class="cmw-intro">' + esc(S.connectIntro) + '</p>';
-        html += '<div class="cmw-segment" role="tablist">';
-        html += '<button type="button" role="tab" class="cmw-seg' + (mode === 'signin' ? ' is-active' : '') + '" data-mode="signin" aria-selected="' + (mode === 'signin') + '">' + esc(S.haveAccount) + '</button>';
-        html += '<button type="button" role="tab" class="cmw-seg' + (mode === 'signup' ? ' is-active' : '') + '" data-mode="signup" aria-selected="' + (mode === 'signup') + '">' + esc(S.newAccount) + '</button></div>';
         if (!C.isSsl) {
             html += '<div class="cmw-inline-warning">' + esc(S.noSsl) + '</div>';
         }
         html += '<div class="cmw-cols"><form class="cmw-form" id="cmw-connect-form" novalidate>';
-        if (mode === 'signup') {
-            html += field('cmw-name', S.yourName, 'text', 'name', '');
-        }
         html += field('cmw-email', S.email, 'email', 'email', '');
         html += '<div class="cmw-field"><div class="cmw-label-row"><label for="cmw-password">' + esc(S.password) + '</label>';
-        if (mode === 'signin') {
-            html += '<a href="https://chatmaxima.com/login/forgot/" target="_blank" rel="noopener noreferrer">' + esc(S.forgotPassword) + '</a>';
-        }
-        html += '</div><div class="cmw-password"><input id="cmw-password" type="password" class="regular-text" autocomplete="' + (mode === 'signup' ? 'new-password' : 'current-password') + '"><button type="button" class="cmw-link-btn" id="cmw-toggle-password">' + esc(S.show) + '</button></div>';
-        if (mode === 'signup') {
-            html += '<div class="cmw-rules"><span id="cmw-rule-len">' + esc(S.rule8) + '</span><span id="cmw-rule-mix">' + esc(S.ruleMix) + '</span></div>';
-        }
+        html += '<a href="https://chatmaxima.com/login/forgot/" target="_blank" rel="noopener noreferrer">' + esc(S.forgotPassword) + '</a>';
+        html += '</div><div class="cmw-password"><input id="cmw-password" type="password" class="regular-text" autocomplete="current-password"><button type="button" class="cmw-link-btn" id="cmw-toggle-password">' + esc(S.show) + '</button></div>';
         html += '</div>';
-        if (mode === 'signup') {
-            html += '<label class="cmw-check"><input type="checkbox" id="cmw-agree"> <span>' + fmt(esc(S.agreeTerms), '<a href="https://chatmaxima.com/tos/" target="_blank" rel="noopener noreferrer">', '</a>', '<a href="https://chatmaxima.com/privacy/" target="_blank" rel="noopener noreferrer">', '</a>') + '</span></label>';
-            html += '<p><button type="submit" class="button button-primary button-hero cmw-primary" id="cmw-connect-submit">' + esc(S.createContinue) + '</button></p>';
-        } else {
-            html += '<p><button type="submit" class="button button-primary button-hero cmw-primary" id="cmw-connect-submit">' + esc(S.signInContinue) + '</button></p>';
-            html += '<p class="cmw-muted">' + esc(S.newHere) + ' <a href="#" data-mode="signup" class="cmw-mode-link">' + esc(S.createFree) + '</a></p>';
-        }
+        html += '<p><button type="submit" class="button button-primary button-hero cmw-primary" id="cmw-connect-submit">' + esc(S.signInContinue) + '</button></p>';
         html += '<div id="cmw-connect-error" class="cmw-inline-error" role="alert" hidden></div></form>';
-        html += '<div class="cmw-aside-box"><h3>' + esc(mode === 'signup' ? S.yourNewAccount : S.whatConnecting) + '</h3><ul class="cmw-ticks">';
-        if (mode === 'signup') {
-            html += '<li>' + esc(S.newPoint1) + '</li><li>' + esc(S.newPoint2) + '</li><li>' + esc(fmt(S.newPoint3, site)) + '</li>';
-        } else {
-            html += '<li>' + esc(S.connectPoint1) + '</li><li>' + esc(S.connectPoint2) + '</li><li>' + esc(S.connectPoint3) + '</li>';
-        }
+        html += '<div class="cmw-aside-box"><h3>' + esc(S.newHereTitle) + '</h3><p>' + esc(S.newHereText) + '</p>';
+        html += '<p><a href="https://chatmaxima.com/signup/" target="_blank" rel="noopener noreferrer" class="button button-secondary">' + esc(S.createFree) + '</a></p>';
+        html += '<p class="cmw-muted">' + esc(S.googleHint) + '</p>';
+        html += '<h3>' + esc(S.whatConnecting) + '</h3><ul class="cmw-ticks">';
+        html += '<li>' + esc(S.connectPoint1) + '</li><li>' + esc(S.connectPoint2) + '</li><li>' + esc(S.connectPoint3) + '</li>';
         html += '</ul></div></div>';
         renderShell(html);
 
-        $app.find('[data-mode]').on('click', function (event) {
-            event.preventDefault();
-            renderConnect($(this).data('mode'));
-        });
         $('#cmw-toggle-password').on('click', function () {
             var $input = $('#cmw-password');
             var hidden = $input.attr('type') === 'password';
             $input.attr('type', hidden ? 'text' : 'password');
             $(this).text(hidden ? S.hide : S.show);
         });
-        $('#cmw-password').on('input', function () {
-            var value = $(this).val();
-            $('#cmw-rule-len').toggleClass('is-ok', value.length >= 8);
-            $('#cmw-rule-mix').toggleClass('is-ok', /[A-Za-z]/.test(value) && /[0-9]/.test(value));
-        });
         $('#cmw-connect-form').on('submit', function (event) {
             event.preventDefault();
-            submitConnect(mode);
+            submitConnect();
         });
     }
 
@@ -365,97 +338,22 @@
         return '<div class="cmw-field"><label for="' + id + '">' + esc(label) + '</label><input id="' + id + '" name="' + name + '" type="' + type + '" class="regular-text" value="' + esc(value) + '" autocomplete="' + (name === 'email' ? 'email' : 'name') + '"></div>';
     }
 
-    function submitConnect(mode) {
+    function submitConnect() {
         var $error = $('#cmw-connect-error').prop('hidden', true).empty();
         var email = $.trim($('#cmw-email').val());
         var password = $('#cmw-password').val();
-        var name = $.trim($('#cmw-name').val() || '');
-        if (!email || !password || (mode === 'signup' && !name)) {
+        if (!email || !password) {
             $error.text(S.fillAll).prop('hidden', false);
             return;
         }
-        if (mode === 'signup' && !$('#cmw-agree').is(':checked')) {
-            $error.text(S.agreeRequired).prop('hidden', false);
-            return;
-        }
         var $button = $('#cmw-connect-submit');
-        busy($button, mode === 'signup' ? S.creating : S.signingIn);
-        var request;
-        if (mode === 'signup') {
-            request = post('chatmaxima_register', { name: name, email: email, password: password, workspace_name: C.site.name });
-        } else {
-            request = post('chatmaxima_login', { email: email, password: password });
-        }
-        request.done(function (data) {
-            if (data && data.verification_required) {
-                renderVerify(data.email || email, false);
-                return;
-            }
+        busy($button, S.signingIn);
+        post('chatmaxima_login', { email: email, password: password }).done(function () {
             saveStep('knowledge').always(function () { window.location.reload(); });
         }).fail(function (error) {
             unbusy($button);
-            if (error.code === 'ACCOUNT_INACTIVE') {
-                renderVerify(email, true);
-                return;
-            }
-            if (error.code === 'EMAIL_EXISTS') {
-                $('#cmw-email').addClass('has-error');
-                $error.html(esc(S.emailTaken) + ' <button type="button" class="button button-small" id="cmw-signin-instead">' + esc(S.signInInstead) + '</button>').prop('hidden', false);
-                $('#cmw-signin-instead').on('click', function () {
-                    renderConnect('signin');
-                    $('#cmw-email').val(email);
-                    $('#cmw-password').trigger('focus');
-                });
-                return;
-            }
             $error.text(error.message).prop('hidden', false);
         });
-    }
-
-    // A new account activates with the 6-digit code ChatMaxima emails
-    function renderVerify(email, pending) {
-        var html = '<h2 class="cmw-h">' + esc(S.verifyTitle) + '</h2><p class="cmw-intro">' + esc(pending ? S.verifyPending : fmt(S.verifyIntro, email)) + '</p>';
-        html += '<form class="cmw-form" id="cmw-verify-form" novalidate><div class="cmw-field"><label for="cmw-code">' + esc(S.code) + '</label>';
-        html += '<input id="cmw-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" class="cmw-code-input"></div>';
-        html += '<p><button type="submit" class="button button-primary button-hero cmw-primary" id="cmw-verify-submit">' + esc(S.verifyContinue) + '</button></p>';
-        html += '<p class="cmw-muted">' + esc(S.noCode) + ' <button type="button" class="cmw-link-btn" id="cmw-resend">' + esc(S.resendCode) + '</button>. <button type="button" class="cmw-link-btn" id="cmw-wrong-email">' + esc(S.wrongEmail) + '</button></p>';
-        html += '<div id="cmw-verify-error" class="cmw-inline-error" role="alert" hidden></div></form>';
-        renderShell(html);
-        $('#cmw-code').trigger('focus').on('input', function () {
-            var digits = $(this).val().replace(/[^0-9]/g, '').slice(0, 6);
-            $(this).val(digits);
-            if (digits.length === 6) {
-                $('#cmw-verify-form').trigger('submit');
-            }
-        });
-        $('#cmw-verify-form').on('submit', function (event) {
-            event.preventDefault();
-            var code = $('#cmw-code').val();
-            var $error = $('#cmw-verify-error').prop('hidden', true);
-            if (code.length !== 6) {
-                return;
-            }
-            var $button = $('#cmw-verify-submit');
-            busy($button, S.verifying);
-            post('chatmaxima_wiz_verify_signup', { email: email, code: code }).done(function () {
-                window.location.reload();
-            }).fail(function (error) {
-                unbusy($button);
-                $error.text(error.message).prop('hidden', false);
-                $('#cmw-code').val('').trigger('focus');
-            });
-        });
-        $('#cmw-resend').on('click', function () {
-            var $link = $(this).prop('disabled', true);
-            post('chatmaxima_wiz_resend_code', { email: email }).done(function () {
-                notice(S.codeSent, 'success');
-            }).fail(function (error) {
-                notice(error.message, 'error');
-            }).always(function () {
-                setTimeout(function () { $link.prop('disabled', false); }, 30000); // one resend per 30 seconds from this page
-            });
-        });
-        $('#cmw-wrong-email').on('click', function () { renderConnect('signup'); });
     }
 
     // ---- 2. Workspace ----

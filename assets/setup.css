@@ -402,34 +402,6 @@
     color: var(--cmw-err);
 }
 
-.cmw-rules {
-    display: flex;
-    gap: 18px;
-    margin-top: 8px;
-    font-size: 12px;
-    color: var(--cmw-muted);
-}
-
-.cmw-rules span::before {
-    content: "\2022";
-    margin-right: 6px;
-}
-
-.cmw-rules span.is-ok {
-    color: var(--cmw-ok-ink);
-}
-
-.cmw-rules span.is-ok::before {
-    content: "\2713";
-}
-
-.cmw-check {
-    display: flex;
-    gap: 8px;
-    align-items: flex-start;
-    margin: 4px 0 16px;
-}
-
 .cmw-inline-error {
     color: var(--cmw-err);
     margin: 8px 0;
@@ -486,14 +458,6 @@
     left: 4px;
     color: var(--cmw-ok);
     font-weight: 700;
-}
-
-.cmw-code-input {
-    width: 180px !important;
-    font-size: 22px !important;
-    letter-spacing: 6px;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
 }
 
 /* Segmented control and tabs */
